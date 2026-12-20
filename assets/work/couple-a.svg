@@ -1,0 +1,8 @@
+<svg viewBox="0 0 480 360" xmlns="http://www.w3.org/2000/svg">
+ <defs><path id="pine" d="M0 0h12v24h12v24h12v12H24v12h12v12h12v12H36v12h12v12h12v12H12v48H0v-48h-48v-12h12v-12h12V96h-12V84h12V72h12V60h-12V48h12V24H0Z"/></defs>
+ <path fill="#deb7c7" d="M0 0h480v360H0z"/><path fill="#ffb174" d="M0 132h480v228H0z"/>
+ <path fill="#ffe2a0" d="M180 108h48v12h24v24h12v48h-12v24h-24v12h-48v-12h-24v-24h-12v-48h12v-24h24z"/>
+ <path fill="#8d7184" d="M0 168h48v24h48v12h24v12h36v12h36v12h36v-12h48v-12h24v-24h60v-24h60v-12h60v204H0z"/>
+ <path fill="#264443" d="M0 216h48v12h36v12h36v12h48v12h48v12h24v-12h48v-12h36v-12h48v-12h48v-12h60v144H0Z"/>
+ <g fill="#102f2c"><use href="#pine" x="300" y="108"/><use href="#pine" x="108" y="144"/><path d="M0 300h84v-12h108v12h60v-12h72v-12h84v12h72v72H0z"/></g>
+</svg>
