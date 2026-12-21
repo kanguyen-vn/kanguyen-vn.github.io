@@ -87,7 +87,58 @@
   },{passive:true});
   document.addEventListener('keydown', e => { if (e.key === 'Escape') reveal(null); });
 
+  // Put the same pen drawing inside both horizontal gesture areas. The
+  // projects carousel already has its own accessible description.
+  const doodle = one('#swipe-doodle').content.firstElementChild;
+  const projectCue = doodle.cloneNode(true);
+  projectCue.setAttribute('aria-hidden','true');
+  one('.work-stage').prepend(projectCue);
+  one('.school-window').prepend(doodle.cloneNode(true));
+
   const media = g.matchMedia();
+  media.add({desktop:pageScroll.desktop, motion:'(prefers-reduced-motion:no-preference)'}, ({conditions}) => {
+    if (conditions.desktop || !conditions.motion) return;
+    // Only the visible part of a tall school should stick behind Contact.
+    // Measure on layout changes, never on scroll or address-bar movement.
+    const schoolSize=new ResizeObserver(([entry])=>{
+      education.style.setProperty('--school-height',entry.contentRect.height+'px');
+    });
+    schoolSize.observe(education);
+    const contact=one('#contact');
+    function uncoverFocus(event) {
+      const el=event.target;
+      if (!el.matches('a:focus-visible,button:focus-visible')) return;
+      const edge=contact.getBoundingClientRect().top;
+      if (edge<innerHeight && el.getBoundingClientRect().bottom+6>edge) {
+        pageScroll.to(Math.max(one('.paper-scroll').offsetTop,contact.offsetTop-innerHeight));
+      }
+    }
+    education.addEventListener('focusin',uncoverFocus);
+
+    // Observe the stationary wrappers. Animate their children once per
+    // entrance, with no scrub, catch-up tween or hidden resting state.
+    const targets=main.querySelectorAll([
+      '.profile h2','.portrait','.satellite','.bio','.research-chapter',
+      '.interest-lead','.swipe-cue','.tracks','.education-chapter',
+      '.campus','.parting-heading','.signoff-copy','.invitation'
+    ].join(','));
+    const entrances=new IntersectionObserver(entries=>{
+      for (const entry of entries) {
+        if (!entry.isIntersecting) entry.target.classList.remove('entering');
+        else if (entry.boundingClientRect.top>=-1 &&
+            (entry.intersectionRatio>=.08 || entry.target.matches('.research-chapter,.education-chapter')))
+          entry.target.classList.add('entering');
+      }
+    },{threshold:[0,.08]});
+    for (const target of targets) entrances.observe(target);
+    return ()=>{
+      entrances.disconnect();
+      schoolSize.disconnect();
+      education.removeEventListener('focusin',uncoverFocus);
+      education.style.removeProperty('--school-height');
+      for (const target of targets) target.classList.remove('entering');
+    };
+  });
   media.add('(prefers-reduced-motion: no-preference)', () => {
     // Ease the velocity through zero without restarting the moving line.
     let phase = 0;

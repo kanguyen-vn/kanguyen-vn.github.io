@@ -223,3 +223,101 @@ a .detection::after { content:''; display:inline-block; width:.72em; height:.72e
 @media (orientation: landscape) {
   .native-scroll .profile { grid-template-rows: minmax(16rem,1fr) auto; }
 }
+
+/* Short mobile entrances leave the document and its scroll position alone.
+   Only the school sheet stays in place while Contact slides over it. */
+@media (prefers-reduced-motion:no-preference) {
+  .native-scroll .education-chapter {
+    position:sticky;
+    top:min(0px,100svh - var(--school-height,100svh));
+  }
+  .native-scroll .swipe-cue.entering .swipe-hand {
+    animation:show-swipe 1.45s .25s ease-in-out 2;
+  }
+  .native-scroll .portrait.entering .float,
+  .native-scroll .parting-heading.entering .farewell-photo .float {
+    animation:place-photo .5s cubic-bezier(.2,.8,.25,1.14);
+  }
+  .native-scroll .satellite.entering .float {
+    --from-x:55%;
+    --turn:14deg;
+    animation:fan-out .54s cubic-bezier(.18,.82,.24,1.09);
+  }
+  .native-scroll .satellite:nth-child(even).entering .float {
+    --from-x:-55%;
+    --turn:-14deg;
+    animation-delay:.055s;
+    animation-fill-mode:backwards;
+  }
+  .native-scroll .profile h2.entering,
+  .native-scroll .research-chapter.entering .research-top h2,
+  .native-scroll .education-chapter.entering .school-top h2,
+  .native-scroll .parting-heading.entering h2 {
+    animation:ink-title .5s cubic-bezier(.22,.76,.26,1.08);
+  }
+  .native-scroll :is(.bio,.interest-lead,.signoff-copy,.invitation).entering {
+    animation:lift-copy .42s ease-out;
+  }
+  .native-scroll .tracks.entering .track {
+    animation:deal-project .5s cubic-bezier(.16,.8,.26,1.05);
+  }
+  .native-scroll .campus.entering .campus-photo {
+    --from-x:22%;
+    --turn:9deg;
+    animation:fan-out .48s cubic-bezier(.2,.8,.22,1.1) backwards;
+  }
+  .native-scroll .campus.entering .campus-photo:nth-child(2) {
+    --from-x:-22%;
+    --turn:-10deg;
+    animation-delay:.07s;
+  }
+  .native-scroll .campus.entering .campus-photo:nth-child(3) {
+    --from-x:0%;
+    --turn:6deg;
+    animation-delay:.13s;
+  }
+  /* Only a narrow strip of paper moves at each change of background. */
+  .native-scroll .research-chapter { overflow:clip; }
+  .native-scroll :is(.research-chapter,.education-chapter).entering::before {
+    content:'';
+    position:absolute;
+    z-index:5;
+    inset:0 -2% auto;
+    height:clamp(3.5rem,11vw,7rem);
+    background:var(--paper);
+    transform-origin:top left;
+    pointer-events:none;
+    transform:translateY(-105%);
+    animation:turn-edge .58s cubic-bezier(.22,.7,.32,1);
+  }
+  .native-scroll .education-chapter.entering::before {
+    background:#0f1411;
+    transform-origin:top right;
+    --angle:-4deg;
+  }
+}
+@keyframes show-swipe {
+  0%,100% { transform:translateX(0) rotate(0); }
+  20% { transform:translateX(10px) rotate(9deg); }
+  54% { transform:translateX(-11px) rotate(-12deg); }
+  82% { transform:translateX(0) rotate(0); }
+}
+@keyframes place-photo {
+  from { transform:translateY(20%) rotate(-11deg) scale(.78); opacity:.52; }
+}
+@keyframes fan-out {
+  from { transform:translate(var(--from-x),23%) rotate(var(--turn)) scale(.78); opacity:.4; }
+}
+@keyframes ink-title {
+  from { transform:translate(-1.4rem,1rem) rotate(-6deg); opacity:.42; }
+}
+@keyframes lift-copy {
+  from { transform:translateY(1.35rem); opacity:.62; }
+}
+@keyframes deal-project {
+  from { transform:translate(16vw,1.4rem) rotate(7deg); opacity:.55; }
+}
+@keyframes turn-edge {
+  from { transform:translateY(-42%) skewY(var(--angle,4deg)); }
+  to { transform:translateY(-105%); }
+}

@@ -509,7 +509,7 @@
   new ResizeObserver(measure).observe(root);
   start.querySelector('span').textContent='View projects';
   const help=find('#work-help');
-  help.textContent='Swipe to browse';
+  help.textContent='Swipe left or right to browse projects';
   gsap.matchMedia().add(pageScroll.desktop,()=>{
     slide?.kill();
     help.textContent='Scroll to browse';
@@ -528,7 +528,7 @@
     pageScroll.hold('.research-chapter',begin,()=>scene.offsetTop+scene.offsetHeight);
     travel=ScrollTrigger.create({start:begin,end:()=>begin()+scene.offsetHeight,onUpdate:sync,onRefresh:sync});
     return ()=>{
-      help.textContent='Swipe to browse';
+      help.textContent='Swipe left or right to browse projects';
       start.querySelector('span').textContent='View projects';
       travel=null;
       scene.classList.remove('browsing');

@@ -18,7 +18,11 @@
     '#education': [one('.education-chapter'),one('#education')],
     '#contact': [one('#contact')]
   };
-  const position=hash=>pages[hash][0].offsetTop;
+  // The project spacer has zero height on mobile and stays in the document
+  // flow even when Contact is covering the sticky Education panel.
+  const schoolStart=one('.paper-scroll');
+  const position=hash=>hash==='#education' && pageScroll.native ?
+    schoolStart.offsetTop : pages[hash][0].offsetTop;
   function currentSection() {
     const marker=pageScroll.position()+innerHeight*.46;
     return links.filter(a=>position(a.hash)<=marker).pop();
@@ -41,7 +45,7 @@
   const inkCenter=()=>logo.offsetTop+logo.offsetHeight*.41;
   const darkHeader=ScrollTrigger.create({
     start:()=>pages['#research'][0].offsetTop-inkCenter(),
-    end:()=>pages['#education'][0].offsetTop-inkCenter(),
+    end:()=>position('#education')-inkCenter(),
     toggleClass:{targets:logo,className:'on-dark'}
   });
   const greenHeader=ScrollTrigger.create({

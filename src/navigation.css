@@ -337,3 +337,60 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   }
   .native-scroll .citation .authors { text-wrap:pretty; }
 }
+
+/* The drawing sits on the surface that accepts the gesture. */
+.swipe-cue { display:none; }
+.native-scroll .work-stage .swipe-cue, .swipe-schools .swipe-cue {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.4em;
+  color:var(--accent);
+  font:italic 400 clamp(1.18rem,5.2vw,1.5rem)/1 Instrument,Georgia,serif;
+  letter-spacing:-.015em;
+  white-space:nowrap;
+  pointer-events:none;
+  user-select:none;
+}
+.swipe-cue svg { width:2.35em; flex:none; overflow:visible; rotate:-4deg; }
+.swipe-hand { transform-origin:50% 90%; }
+.swipe-schools .swipe-cue { position:sticky; left:0; }
+.swipe-schools .school { padding-top:max(1.55rem,3.2svh); scroll-snap-stop:always; }
+.native-scroll .work-stage .swipe-cue {
+  position:absolute;
+  top:calc(var(--nav-top) + 3.1rem);
+  left:0;
+  width:40%;
+}
+.native-scroll #work-help { display:none; }
+.native-scroll .work-details { justify-content:flex-end; }
+@media (max-width:760px) and (orientation:portrait), (max-aspect-ratio:4/5) {
+  .native-scroll .work-stage { gap:.7rem; padding-block:.55rem 1rem; }
+  .native-scroll .work-stage .swipe-cue {
+    position:static;
+    width:100%;
+    margin-bottom:.3rem;
+  }
+  .native-scroll .work-details { justify-content:center; }
+}
+@media (max-height:665px) {
+  .swipe-schools .school { padding-block:1.05rem .5rem; }
+  .swipe-schools .school-top { margin-bottom:.25rem; }
+  .swipe-cue svg { width:2em; }
+}
+@media (max-height:530px) and (orientation:landscape) {
+  .native-scroll .work-stage .swipe-cue { top:calc(var(--nav-top) + 3.1rem); width:37%; font-size:1.19rem; }
+}
+@media (max-height:360px) and (orientation:landscape) {
+  .native-scroll #publication-reel { --print-w:min(30vw,42svh); }
+  .native-scroll .work-stage .swipe-cue { font-size:1rem; }
+}
+@media (max-height:530px) and (min-width:560px) and (orientation:landscape) {
+  .swipe-schools .swipe-cue {
+    position:absolute;
+    left:calc(var(--gutter) + var(--logo-w) + .6rem);
+    top:var(--nav-top);
+    font-size:clamp(1rem,3vw,1.3rem);
+  }
+  .swipe-schools .school { padding-block:1.9rem 1rem; }
+}
