@@ -115,28 +115,18 @@
     }
     education.addEventListener('focusin',uncoverFocus);
 
-    // Observe the stationary wrappers. Animate their children once per
-    // entrance, with no scrub, catch-up tween or hidden resting state.
+    // Watch the photo frames, independent of the prints moving inside them.
     const targets=main.querySelectorAll([
       '.profile h2','.portrait','.satellite','.bio','.research-chapter',
       '.interest-lead','.swipe-cue','.tracks','.education-chapter',
       '.campus','.parting-heading','.signoff-copy','.invitation'
     ].join(','));
-    const entrances=new IntersectionObserver(entries=>{
-      for (const entry of entries) {
-        if (!entry.isIntersecting) entry.target.classList.remove('entering');
-        else if (entry.boundingClientRect.top>=-1 &&
-            (entry.intersectionRatio>=.08 || entry.target.matches('.research-chapter,.education-chapter')))
-          entry.target.classList.add('entering');
-      }
-    },{threshold:[0,.08]});
-    for (const target of targets) entrances.observe(target);
+    const stopEntrances=observeEntrances(targets);
     return ()=>{
-      entrances.disconnect();
+      stopEntrances();
       schoolSize.disconnect();
       education.removeEventListener('focusin',uncoverFocus);
       education.style.removeProperty('--school-height');
-      for (const target of targets) target.classList.remove('entering');
     };
   });
   media.add('(prefers-reduced-motion: no-preference)', () => {

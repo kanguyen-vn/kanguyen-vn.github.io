@@ -36,6 +36,39 @@ const pageScroll=(()=>{
     position:()=>smoother?smoother.scrollTop():scrollY};
 })();
 
+// IntersectionObserver reports a crossing asynchronously. Give offscreen
+// artwork its starting pose before that first visible frame can be painted.
+function observeEntrances(targets) {
+  const observer = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting, boundingClientRect} of entries) {
+      const classes = target.classList;
+      if (isIntersecting) {
+        classes.replace('before-entry', 'entering');
+      } else if (boundingClientRect.bottom <= 0) {
+        // Coming back up the page should show the finished layout.
+        classes.remove('before-entry', 'entering');
+      } else {
+        // Re-arm only after leaving below the viewport or to either side.
+        classes.remove('entering');
+        classes.add('before-entry');
+      }
+    }
+  }, {rootMargin:'0px 0px 12px'});
+
+  // Batch layout reads. A restored page or a change of input mode can
+  // already have visible photos. Never pull those back into the deck.
+  const staged = Array.from(targets).filter(el => {
+    const box = el.getBoundingClientRect();
+    return box.top >= innerHeight || box.left >= innerWidth || box.right <= 0;
+  });
+  for (const el of staged) el.classList.add('before-entry');
+  for (const el of targets) observer.observe(el);
+  return () => {
+    observer.disconnect();
+    for (const el of targets) el.classList.remove('before-entry', 'entering');
+  };
+}
+
 // Follow fractional progress directly. Only the displayed artwork settles,
 // never the scrollbar. Further input interrupts the settle immediately.
 function sectionGlide(render) {

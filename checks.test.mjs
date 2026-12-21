@@ -159,3 +159,45 @@ test('Touch screens, small windows and reduced motion use native scrolling', () 
   assert.deepEqual(setup(1280,800,false,true),[42,[730,'instant']]);
   assert.deepEqual(setup(1280,800),[17,'smoother',[730,true]]);
 });
+
+test('Mobile photos are staged before observation and never rewind in view', () => {
+  let notify, disconnected=false;
+  const observed=[];
+  class Observer {
+    constructor(callback) { notify=callback; }
+    observe(el) { observed.push([...el.classList]); }
+    disconnect() { disconnected=true; }
+  }
+  function frame(top,left=10) {
+    const classList=new Set();
+    classList.remove=(...names)=>names.forEach(name=>classList.delete(name));
+    classList.replace=(from,to)=>classList.delete(from) && classList.add(to);
+    return {classList,getBoundingClientRect:()=>({top,left,right:left+80,bottom:top+120})};
+  }
+  const observe=runInNewContext(text('src/glide.js')+'\nobserveEntrances',{
+    gsap:{registerPlugin(){},matchMedia:()=>({add(){}})},
+    ScrollTrigger:{config(){}}, ScrollSmoother:{},
+    matchMedia:()=>({matches:false,addEventListener(){}}),
+    document:{documentElement:{classList:{toggle(){}}}},
+    innerWidth:390,innerHeight:844,IntersectionObserver:Observer
+  });
+  const photo=frame(950),school=frame(200,440),visible=frame(100);
+  const stop=observe([photo,school,visible]);
+  assert.deepEqual(observed,[['before-entry'],['before-entry'],[]]);
+  const cross=(target,isIntersecting,bottom)=>notify([{target,isIntersecting,boundingClientRect:{bottom}}]);
+  cross(visible,true,220);
+  assert.equal(visible.classList.size,0);
+  for (const target of [photo,school]) {
+    cross(target,true,910);
+    cross(target,true,420);
+    assert.deepEqual([...target.classList],['entering']);
+    cross(target,false,-5);
+    cross(target,true,25);
+    assert.equal(target.classList.size,0);
+    cross(target,false,1000);
+    assert.deepEqual([...target.classList],['before-entry']);
+  }
+  stop();
+  assert.ok(disconnected);
+  assert.equal(photo.classList.size+school.classList.size,0);
+});

@@ -234,51 +234,77 @@ a .detection::after { content:''; display:inline-block; width:.72em; height:.72e
   .native-scroll .swipe-cue.entering .swipe-hand {
     animation:show-swipe 1.45s .25s ease-in-out 2;
   }
+  /* Apply the pose before scrolling it into view. Only the trip back to
+     the normal layout has a transition, including the staggered prints. */
+  .native-scroll .portrait.before-entry .float,
+  .native-scroll .parting-heading.before-entry .farewell-photo .float {
+    transform:translateY(20%) rotate(-11deg) scale(.78);
+    opacity:.52;
+  }
   .native-scroll .portrait.entering .float,
   .native-scroll .parting-heading.entering .farewell-photo .float {
-    animation:place-photo .5s cubic-bezier(.2,.8,.25,1.14);
+    transition:transform .5s cubic-bezier(.2,.8,.25,1.14),opacity .5s;
   }
-  .native-scroll .satellite.entering .float {
-    --from-x:55%;
-    --turn:14deg;
-    animation:fan-out .54s cubic-bezier(.18,.82,.24,1.09);
+  .native-scroll .satellite.before-entry .float,
+  .native-scroll .campus.before-entry .campus-photo {
+    transform:translate(var(--from-x,55%),23%) rotate(var(--turn,14deg)) scale(.78);
+    opacity:.4;
   }
-  .native-scroll .satellite:nth-child(even).entering .float {
+  .native-scroll .satellite:nth-child(even).before-entry .float {
     --from-x:-55%;
     --turn:-14deg;
-    animation-delay:.055s;
-    animation-fill-mode:backwards;
+  }
+  .native-scroll .satellite.entering .float {
+    transition:transform .54s cubic-bezier(.18,.82,.24,1.09),opacity .54s;
+  }
+  .native-scroll .satellite:nth-child(even).entering .float { transition-delay:.055s; }
+  .native-scroll .campus.before-entry .campus-photo {
+    --from-x:22%;
+    --turn:9deg;
+  }
+  .native-scroll .campus.before-entry .campus-photo:nth-child(2) {
+    --from-x:-22%;
+    --turn:-10deg;
+  }
+  .native-scroll .campus.before-entry .campus-photo:nth-child(3) {
+    --from-x:0%;
+    --turn:6deg;
+  }
+  .native-scroll .campus.entering .campus-photo {
+    transition:transform .48s cubic-bezier(.2,.8,.22,1.1),opacity .48s;
+  }
+  .native-scroll .campus.entering .campus-photo:nth-child(2) { transition-delay:.07s; }
+  .native-scroll .campus.entering .campus-photo:nth-child(3) { transition-delay:.13s; }
+  .native-scroll .profile h2.before-entry,
+  .native-scroll .research-chapter.before-entry .research-top h2,
+  .native-scroll .education-chapter.before-entry .school-top h2,
+  .native-scroll .parting-heading.before-entry h2 {
+    transform:translate(-1.4rem,1rem) rotate(-6deg);
+    opacity:.42;
   }
   .native-scroll .profile h2.entering,
   .native-scroll .research-chapter.entering .research-top h2,
   .native-scroll .education-chapter.entering .school-top h2,
   .native-scroll .parting-heading.entering h2 {
-    animation:ink-title .5s cubic-bezier(.22,.76,.26,1.08);
+    transition:transform .5s cubic-bezier(.22,.76,.26,1.08),opacity .5s;
+  }
+  .native-scroll :is(.bio,.interest-lead,.signoff-copy,.invitation).before-entry {
+    transform:translateY(1.35rem);
+    opacity:.62;
   }
   .native-scroll :is(.bio,.interest-lead,.signoff-copy,.invitation).entering {
-    animation:lift-copy .42s ease-out;
+    transition:transform .42s ease-out,opacity .42s ease-out;
+  }
+  .native-scroll .tracks.before-entry .track {
+    transform:translate(16vw,1.4rem) rotate(7deg);
+    opacity:.55;
   }
   .native-scroll .tracks.entering .track {
-    animation:deal-project .5s cubic-bezier(.16,.8,.26,1.05);
-  }
-  .native-scroll .campus.entering .campus-photo {
-    --from-x:22%;
-    --turn:9deg;
-    animation:fan-out .48s cubic-bezier(.2,.8,.22,1.1) backwards;
-  }
-  .native-scroll .campus.entering .campus-photo:nth-child(2) {
-    --from-x:-22%;
-    --turn:-10deg;
-    animation-delay:.07s;
-  }
-  .native-scroll .campus.entering .campus-photo:nth-child(3) {
-    --from-x:0%;
-    --turn:6deg;
-    animation-delay:.13s;
+    transition:transform .5s cubic-bezier(.16,.8,.26,1.05),opacity .5s;
   }
   /* Only a narrow strip of paper moves at each change of background. */
   .native-scroll .research-chapter { overflow:clip; }
-  .native-scroll :is(.research-chapter,.education-chapter).entering::before {
+  .native-scroll :is(.research-chapter,.education-chapter):is(.before-entry,.entering)::before {
     content:'';
     position:absolute;
     z-index:5;
@@ -288,12 +314,17 @@ a .detection::after { content:''; display:inline-block; width:.72em; height:.72e
     transform-origin:top left;
     pointer-events:none;
     transform:translateY(-105%);
-    animation:turn-edge .58s cubic-bezier(.22,.7,.32,1);
   }
-  .native-scroll .education-chapter.entering::before {
+  .native-scroll .education-chapter:is(.before-entry,.entering)::before {
     background:#0f1411;
     transform-origin:top right;
     --angle:-4deg;
+  }
+  .native-scroll :is(.research-chapter,.education-chapter).before-entry::before {
+    transform:translateY(-42%) skewY(var(--angle,4deg));
+  }
+  .native-scroll :is(.research-chapter,.education-chapter).entering::before {
+    transition:transform .58s cubic-bezier(.22,.7,.32,1);
   }
 }
 @keyframes show-swipe {
@@ -301,23 +332,4 @@ a .detection::after { content:''; display:inline-block; width:.72em; height:.72e
   20% { transform:translateX(10px) rotate(9deg); }
   54% { transform:translateX(-11px) rotate(-12deg); }
   82% { transform:translateX(0) rotate(0); }
-}
-@keyframes place-photo {
-  from { transform:translateY(20%) rotate(-11deg) scale(.78); opacity:.52; }
-}
-@keyframes fan-out {
-  from { transform:translate(var(--from-x),23%) rotate(var(--turn)) scale(.78); opacity:.4; }
-}
-@keyframes ink-title {
-  from { transform:translate(-1.4rem,1rem) rotate(-6deg); opacity:.42; }
-}
-@keyframes lift-copy {
-  from { transform:translateY(1.35rem); opacity:.62; }
-}
-@keyframes deal-project {
-  from { transform:translate(16vw,1.4rem) rotate(7deg); opacity:.55; }
-}
-@keyframes turn-edge {
-  from { transform:translateY(-42%) skewY(var(--angle,4deg)); }
-  to { transform:translateY(-105%); }
 }
