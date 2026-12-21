@@ -442,45 +442,47 @@
   letter-spacing:-.038em;
 }
 .signoff p { margin: 0; }
-.conversation, .hiring {
-  font: 610 min(3.55vw,5.6svh,6rem)/1.06 Tight,Arial,sans-serif;
+.availability {
+  font: 610 min(3.55vw,5.5svh,6rem)/1.06 Tight,Arial,sans-serif;
   letter-spacing: -.05em;
 }
-.conversation em {
+.availability em {
   display: block;
   position: relative;
   width: fit-content;
-  margin-top: .035em;
-  white-space: nowrap;
-  font: 400 1.47em/1.04 Instrument,Georgia,serif;
+  margin: .06em 0 .18em;
+  font: 400 1.16em/1.06 Instrument,Georgia,serif;
   color: #a4ffb6;
-  letter-spacing: -.032em;
+  letter-spacing: -.029em;
+  white-space: nowrap;
 }
-.conversation svg {
+.availability svg {
   position: absolute;
   width: .62em;
-  left: 100.3%;
-  top: -.12em;
+  left: 100%;
+  top: -.1em;
   stroke: currentColor;
   stroke-width: 4.5;
   stroke-linecap: round;
 }
-.signoff .hiring { margin-top: .88em; }
-.signoff .availability {
-  max-width: 39ch;
-  margin-top: .38em;
-  font-size: clamp(1.15rem,min(2.02vw,3.1svh),3.3rem);
-  line-height: 1.24;
+.availability span, .signoff .conversation {
+  display: block;
+  font: 470 clamp(1.15rem,min(2.02vw,3.1svh),3.3rem)/1.26 Tight,Arial,sans-serif;
   letter-spacing: -.022em;
+  text-wrap: pretty;
+}
+.signoff .conversation {
+  max-width: 35ch;
+  margin-top: 1.35em;
   text-wrap: balance;
 }
-.availability strong { color: #a4ffb6; font-weight: 610; }
 .invitation {
   padding-bottom: .25em;
   font-size: clamp(1.05rem,1.93vw,3.2rem);
   line-height: 1.25;
   letter-spacing: -.02em;
 }
+.invitation p { text-wrap: balance; }
 .hello-smile {
   color: #a4ffb6;
   width: 1.35em;
@@ -514,9 +516,9 @@
 .end-links a:hover { text-decoration:underline; text-underline-offset:.24em; }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
   .signoff { grid-template-columns: 1fr; gap: clamp(1.1rem,3.3svh,1.6rem); padding-top:max(5.1rem,8svh); }
-  .conversation, .hiring { font-size: min(6.45vw,4.25svh,3.45rem); }
-  .conversation svg { width: .54em; }
-  .signoff .availability { font-size: clamp(1rem,min(4.62vw,2.43svh),1.7rem); }
+  .availability { font-size: min(6.8vw,4.35svh,3.45rem); }
+  .availability svg { width: .54em; }
+  .availability span, .signoff .conversation { font-size: clamp(1rem,min(4.6vw,2.43svh),1.7rem); }
   .invitation { font-size: clamp(1.07rem,4.8vw,1.6rem); }
   .write { font-size: clamp(1.5rem,7.1vw,2.35rem); }
   .end-links { gap: 1.1em; font-size: .93rem; }
@@ -542,15 +544,14 @@
 @media (max-width:500px) and (max-height:720px) {
   .signoff { padding-block: 5.1rem 1.12rem; gap: .84rem; }
   .farewell-photo { width: min(21vw,12svh); }
-  .signoff .hiring { margin-top: .64em; }
+  .signoff .conversation { margin-top: .64em; }
   .signoff .connect { margin-top: .95em; }
   .end-links { padding-top: .8rem; }
 }
 @media (max-width:500px) and (max-height:610px) {
   .signoff { padding-block: 4.85rem .85rem; gap: .72rem; }
   .signoff .connect, .signoff .write { margin-top: .58em; }
-  .signoff .hiring { margin-top: .52em; }
-  .signoff .availability { margin-top: .25em; }
+  .signoff .conversation { margin-top: .52em; }
   .signoff .write { margin-top: .35em; }
   .end-links { padding-top: .64rem; }
 }

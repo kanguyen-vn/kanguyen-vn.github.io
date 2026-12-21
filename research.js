@@ -174,11 +174,22 @@
     resources(get('nav'),p);
     get('img').src = 'assets/work/'+p.image;
     get('img').alt = p.alt;
-    get('figcaption').textContent = p.illustration ? p.name+' · Illustration' : p.name;
+    get('figcaption').textContent = p.figure ? p.name+' · Fig. '+p.figure : p.name;
     get('.abstract p').textContent = p.abstract;
     get('.keywords ul').replaceChildren(...p.keywords.map(k=>el('li','',k)));
     if (detail.open) detail.scrollTop=0;
     else openWindow(detail,from);
+  }
+  // Keep the overview in place when opening a paper. Modified clicks
+  // still follow the same shareable URL in a separate tab.
+  for (const link of root.querySelectorAll('.paper-link')) {
+    const paper=publications.find(p=>paperHash(p)===link.hash);
+    if (!paper) continue;
+    link.addEventListener('click',event=>{
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      read(paper,link);
+    });
   }
   for (const dialog of windows) {
     dialog.querySelector('.window-bar').insertAdjacentHTML('beforeend',
@@ -254,6 +265,7 @@
     const card=el('button','sample');
     const img=new Image();
     img.alt=p.alt;
+    card.dataset.slug=p.slug;
     img.draggable=false;
     img.decoding='async';
     img.fetchPriority='low';
@@ -263,7 +275,6 @@
     demos.set(p,annotations.mount(card,title,img,p.name));
     const {ink,byTitle}=marks.get(p);
     if (!byTitle) card.append(ink);
-    if (p.illustration) card.append(el('span','illustration','Illustration'));
     card.append(el('span','open-print'));
     card.addEventListener('click',event=>{
       if (changing || (suppressClick && event.detail)) return;

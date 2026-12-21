@@ -12,7 +12,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const hint = stage.querySelector('.cycle');
   const labels = [
-    'Kiet', 'Kiet A. Nguyen', 'Vietnamese', 'research student', 'likes baking',
+    'Kiet', 'Kiet A. Nguyen', 'Vietnamese', 'Ph.D. candidate', 'likes baking',
     'Nguyễn Anh Kiệt', 'sings a lot', 'writes music', 'codes', 'likes to dress up', 'trains models'
   ];
   let selected = labels[0];
@@ -356,12 +356,16 @@
   }
 
   g.registerPlugin(SplitText);
-  letters = SplitText.create('.word',{type:'chars',charsClass:'glyph',tag:'span',aria:'auto'});
+  // Keep the periods attached to the degree through the entrance and pointer motion.
+  letters = SplitText.create('.word',{
+    type:'chars', charsClass:'glyph', tag:'span', aria:'auto', specialChars:/Ph\.D\./gu
+  });
   // Separating the inner span from its parent keeps entrance, wrapping and pointer motion independent.
   for (const el of letters.chars) {
     const inner = document.createElement('span');
     inner.style.display = 'inline-block';
     inner.textContent = el.textContent;
+    if (el.textContent === 'Ph.D.') el.classList.add('hero-degree');
     el.replaceChildren(inner);
   }
   measure();
