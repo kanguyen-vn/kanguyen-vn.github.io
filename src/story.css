@@ -302,26 +302,29 @@ a .detection::after { content:''; display:inline-block; width:.72em; height:.72e
   .native-scroll .tracks.entering .track {
     transition:transform .5s cubic-bezier(.16,.8,.26,1.05),opacity .5s;
   }
-  /* Only a narrow strip of paper moves at each change of background. */
+  /* Move the lower edge of the paper across the seam. At 4 degrees the
+     far corner drops by ~7.3vw across the 104% width, so extend the
+     hidden top by 8vw to keep both corners covered through the tilt. */
   .native-scroll .research-chapter { overflow:clip; }
   .native-scroll :is(.research-chapter,.education-chapter):is(.before-entry,.entering)::before {
+    --edge-depth:clamp(2rem,6.4vw,4rem);
     content:'';
     position:absolute;
     z-index:5;
-    inset:0 -2% auto;
-    height:clamp(3.5rem,11vw,7rem);
+    inset:auto -2% 100%;
+    height:calc(var(--edge-depth) + 8vw);
     background:var(--paper);
-    transform-origin:top left;
+    transform-origin:bottom left;
     pointer-events:none;
-    transform:translateY(-105%);
+    transform:translateY(-2px);
   }
   .native-scroll .education-chapter:is(.before-entry,.entering)::before {
     background:#0f1411;
-    transform-origin:top right;
+    transform-origin:bottom right;
     --angle:-4deg;
   }
   .native-scroll :is(.research-chapter,.education-chapter).before-entry::before {
-    transform:translateY(-42%) skewY(var(--angle,4deg));
+    transform:translateY(var(--edge-depth)) skewY(var(--angle,4deg));
   }
   .native-scroll :is(.research-chapter,.education-chapter).entering::before {
     transition:transform .58s cubic-bezier(.22,.7,.32,1);
