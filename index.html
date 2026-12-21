@@ -2,6 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- Keep local development and private previews out of Google Analytics. -->
+  <script>
+    if (location.hostname === 'kiet.here' || location.hostname === 'www.kiet.here') {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      gtag('js', new Date());
+      const tag = document.createElement('script');
+      tag.async = true;
+      tag.src = 'https://www.googletagmanager.com/gtm.js?id=G-8XSMFB94WN';
+      document.head.appendChild(tag);
+
+      // Record the action without forwarding the contact address or link text.
+      document.addEventListener('click', event => {
+        const link = event.target.closest('a[data-track]');
+        if (link && !event.defaultPrevented) gtag('event', link.dataset.track);
+      });
+    }
+  </script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Kiet A. Nguyen — Computer Vision Researcher</title>
   <meta name="description" content="I’m Kiet A. Nguyen, a Ph.D. candidate in computer science at the University of Illinois Urbana-Champaign. I study how models use one or more images to understand or complete another.">
@@ -106,7 +124,7 @@
         <a href="#contact">Contact</a>
       </nav>
       <div class="menu-foot">
-        <a href="mailto:kietan2@illinois.edu">kietan2@illinois.edu</a>
+        <a data-track="email_click" href="mailto:kietan2@illinois.edu">kietan2@illinois.edu</a>
         <button type="button" aria-haspopup="dialog" aria-controls="photo-credits">Photo credits</button>
       </div>
     </div>
@@ -196,16 +214,16 @@
         <svg viewBox="0 0 75 74" class="flourish" aria-hidden="true"><path d="M7 34Q9 24 13 6M26 43Q37 25 50 14M40 62Q59 55 69 54"/></svg>
       </button>
     <div class="satellites">
-      <a class="satellite scholar" data-photo="scholar" aria-label="Google Scholar" href="https://scholar.google.com/citations?user=Lv_qA9gAAAAJ" target="_blank" rel="noopener noreferrer">
+      <a class="satellite scholar" data-photo="scholar" data-track="scholar_click" aria-label="Google Scholar" href="https://scholar.google.com/citations?user=Lv_qA9gAAAAJ" target="_blank" rel="noopener noreferrer">
         <span class="float"><span class="paper"><span class="negative"><span class="detection">Google Scholar</span></span></span></span>
       </a>
-      <a class="satellite git" data-photo="git" aria-label="GitHub" href="https://github.com/kanguyen-vn" target="_blank" rel="noopener noreferrer">
+      <a class="satellite git" data-photo="git" data-track="github_click" aria-label="GitHub" href="https://github.com/kanguyen-vn" target="_blank" rel="noopener noreferrer">
         <span class="float"><span class="paper"><span class="negative"><span class="detection">GitHub</span></span></span></span>
       </a>
-      <a class="satellite linkedin" data-photo="linkedin" aria-label="LinkedIn" href="https://www.linkedin.com/in/kanguyen-vn" target="_blank" rel="noopener noreferrer">
+      <a class="satellite linkedin" data-photo="linkedin" data-track="linkedin_click" aria-label="LinkedIn" href="https://www.linkedin.com/in/kanguyen-vn" target="_blank" rel="noopener noreferrer">
         <span class="float"><span class="paper"><span class="negative"><span class="detection">LinkedIn</span></span></span></span>
       </a>
-      <a class="satellite cv" data-photo="cv" aria-label="CV (PDF)" href="assets/Kiet-Nguyen-CV.pdf" target="_blank" rel="noopener noreferrer">
+      <a class="satellite cv" data-photo="cv" data-track="cv_click" aria-label="CV (PDF)" href="assets/Kiet-Nguyen-CV.pdf" target="_blank" rel="noopener noreferrer">
         <span class="float"><span class="paper"><span class="negative"><span class="detection">CV</span></span></span></span>
       </a>
       <button class="satellite singing" data-photo="singing" aria-label="Making music. Toggle microphone mask" type="button">
@@ -219,7 +237,7 @@
     <div class="bio">
       <p>I’m Kiet, a final-year Ph.D. candidate in computer science at the University of Illinois Urbana-Champaign. My <a class="bio-research" href="#research">research<svg class="orbit" aria-hidden="true" viewBox="0 0 400 120" preserveAspectRatio="none"><path pathLength="1" d="M331 10 C197 -2 63 2 25 23 C-4 39 0 85 31 99 C76 120 193 118 274 114 C364 110 398 98 395 52 C392 3 250 -1 117 10"/></svg></a> focuses on fine-grained spatial understanding and generation in multi-image contexts. I am advised by <a class="advisor" href="https://isminoula.github.io/" target="_blank" rel="noopener noreferrer">Dr. Ismini Lourentzou</a> as part of the wonderful <a class="lab-link" href="https://plan-lab.github.io/" target="_blank" rel="noopener noreferrer">PLAN Lab</a>. Outside the lab, I like making music and baking.</p>
       <div class="profile-actions">
-        <a class="email" href="mailto:kietan2@illinois.edu">kietan2@illinois.edu</a>
+        <a class="email" data-track="email_click" href="mailto:kietan2@illinois.edu">kietan2@illinois.edu</a>
         <button type="button" class="mask-switch" aria-pressed="false">
           <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11Q2.6 6 3 3.5L10 3M22 3Q27 2.5 29 3L29.5 10M29 21Q29.4 25 29 28.5L22 29M10 29L3.5 29Q3 27 3 22"/><path class="face-icon" d="M17 7C12 6 8 10 9 16S14 26 17 25C21 24 24 18 23 13Q22 7 15 7"/></svg>
           <span>Show masks</span>
@@ -466,8 +484,8 @@
           <path d="M22 3C14 .5 4 6 3 16C1 26 9 34 19 33C28 32 35 25 33 15C32 6 24 2 17 3"/>
           <path d="M13 12l-.3 3M22 11l.3 3M10 20c3 10 14 9 17-1"/>
         </svg></p>
-        <a class="write" href="mailto:kietan2@illinois.edu">kietan2@illinois.edu</a>
-        <a class="connect" href="https://www.linkedin.com/in/kanguyen-vn" target="_blank" rel="noopener noreferrer">
+        <a class="write" data-track="email_click" href="mailto:kietan2@illinois.edu">kietan2@illinois.edu</a>
+        <a class="connect" data-track="linkedin_click" href="https://www.linkedin.com/in/kanguyen-vn" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M7 2Q1 1 2 7L2.4 21Q2 24 7 24L21 23.6Q25 24 24 19L23.7 5Q24 1 20 1.8L5 2.3"/><path stroke-width="2.9" d="M7 12L7.4 19M7 7.3L7.3 7M12 12L12.4 19M12.3 15C14 10 19.6 9 19 16L19 19"/></svg>
           LinkedIn
         </a>
@@ -516,7 +534,7 @@
     </div>
     <div class="list-intro">
       <span>All 14 works</span>
-      <a href="https://scholar.google.com/citations?user=Lv_qA9gAAAAJ" target="_blank" rel="noopener noreferrer">Google Scholar</a>
+      <a data-track="scholar_click" href="https://scholar.google.com/citations?user=Lv_qA9gAAAAJ" target="_blank" rel="noopener noreferrer">Google Scholar</a>
     </div>
     <ol class="citations"></ol>
   </dialog>

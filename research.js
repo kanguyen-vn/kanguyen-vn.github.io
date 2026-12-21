@@ -47,6 +47,10 @@
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
       a.setAttribute('aria-label',p.name+' '+label);
+      const action = label === 'Paper' || label === 'arXiv' ? 'paper_click' : 'project_link_click';
+      a.addEventListener('click', () => {
+        window.gtag?.('event', action, {project_slug:p.slug, resource_type:label});
+      });
       node.append(a);
     }
     node.hidden = !node.childElementCount;
@@ -159,6 +163,7 @@
     feedback=setTimeout(clearFeedback,2200);
   });
   function read(p,from) {
+    const isNew = !detail.open || reading !== p;
     if (location.hash!==paperHash(p)) {
       returnURL=location.href;
       history.pushState({paperVisit:visit},'',paperHash(p));
@@ -176,9 +181,12 @@
     get('img').alt = p.alt;
     get('figcaption').textContent = p.figure ? p.name+' · Fig. '+p.figure : p.name;
     get('.abstract p').textContent = p.abstract;
-    get('.keywords ul').replaceChildren(...p.keywords.map(k=>el('li','',k)));
+    const keywords=p.keywords || [];
+    get('.keywords').hidden=!keywords.length;
+    get('.keywords ul').replaceChildren(...keywords.map(k=>el('li','',k)));
     if (detail.open) detail.scrollTop=0;
     else openWindow(detail,from);
+    if (isNew) window.gtag?.('event','project_open',{project_slug:p.slug});
   }
   // Keep the overview in place when opening a paper. Modified clicks
   // still follow the same shareable URL in a separate tab.

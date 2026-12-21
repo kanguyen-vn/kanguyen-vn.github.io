@@ -19,6 +19,23 @@
     '#contact': [one('#contact')]
   };
   const position=hash=>pages[hash][0].offsetTop;
+  function currentSection() {
+    const marker=pageScroll.position()+innerHeight*.46;
+    return links.filter(a=>position(a.hash)<=marker).pop();
+  }
+  // Count each section once per visit to the page, skipping those scrolled past.
+  if (window.gtag) {
+    const viewed=new Set();
+    function recordSection() {
+      const section=currentSection()?.hash.slice(1);
+      if (!section || viewed.has(section) || document.hidden) return;
+      viewed.add(section);
+      window.gtag('event','section_view',{section_name:section});
+    }
+    window.addEventListener('load',()=>requestAnimationFrame(recordSection),{once:true});
+    document.addEventListener('visibilitychange',recordSection);
+    ScrollTrigger.addEventListener('scrollEnd',recordSection);
+  }
   const logo=one('body > .signature');
   // Theme the fixed signature at the same position as its ink on screen.
   const inkCenter=()=>logo.offsetTop+logo.offsetHeight*.41;
@@ -88,7 +105,7 @@
   }
   function show() {
     if (dialog.open) return;
-    const current=links.filter(a=>position(a.hash)<=pageScroll.position()+innerHeight*.46).pop();
+    const current=currentSection();
     for (const a of links) {
       if (a===current) a.setAttribute('aria-current','location');
       else a.removeAttribute('aria-current');
