@@ -211,3 +211,15 @@ a .detection::after { content:''; display:inline-block; width:.72em; height:.72e
 .play-story #about { position: relative; top: auto; height: max(var(--frame-h),100dvh); }
 .research-chapter { position: relative; z-index: 1; overflow-x: clip; }
 .education-chapter { position: relative; z-index: 2; overflow: clip; }
+
+/* Unpinned layouts keep the photos and text in normal document flow. */
+.native-scroll .profile {
+  height: auto;
+  min-height: var(--frame-h);
+  grid-template-rows: minmax(clamp(16rem,80vw,23rem),1fr) auto;
+}
+.native-scroll .satellite .float { animation: none; }
+.native-scroll :is(.print-position,.print) { will-change: auto; }
+@media (orientation: landscape) {
+  .native-scroll .profile { grid-template-rows: minmax(16rem,1fr) auto; }
+}

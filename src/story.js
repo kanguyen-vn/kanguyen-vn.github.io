@@ -116,7 +116,7 @@
       line.style.removeProperty('transform');
     };
   });
-  media.add('(prefers-reduced-motion: no-preference)', () => {
+  media.add(pageScroll.desktop, () => {
     main.classList.add('play-story');
     const pose = {progress:0, x:0,y:0,width:0};
     function layout() {
@@ -206,15 +206,19 @@
       profile.resetMasks();
     };
   });
-  // Keep the three schools in reading order for reduced motion and for
-  // displays too short for a full panel. Nothing captures wheel or touch.
-  media.add('(prefers-reduced-motion: no-preference) and (min-height: 350px)', () => {
+  // On phones, the browser scrolls the schools left and right. The vertical
+  // page can move independently, even during a fast horizontal flick.
+  media.add({desktop:pageScroll.desktop, reduced:'(prefers-reduced-motion:reduce)', always:'all'}, ({conditions}) => {
+    if (conditions.reduced) return;
+    const {desktop}=conditions;
     const slides = [...education.querySelectorAll('.school')];
     const stops = [...education.querySelectorAll('.years button')];
     const rail = one('.year-track span');
     const strip = one('.school-strip');
+    const viewport = one('.school-window');
     const last = slides.length - 1;
-    education.classList.add('travelling');
+    const mode=desktop?'travelling':'swipe-schools';
+    education.classList.add(mode);
 
     let active = -1;
     function select(index) {
@@ -225,27 +229,42 @@
         if (i === index) button.setAttribute('aria-current','step');
         else button.removeAttribute('aria-current');
         button.classList.toggle('past',i<index);
-        slides[i].inert = i!==index;
+        if (desktop) slides[i].inert = i!==index;
       });
+      if (!desktop) rail.style.transform='scaleX(' + index/last + ')';
     }
-    select(0);
-    const start=()=>education.offsetTop;
-    const end=()=>start()+education.offsetHeight-one('#education').offsetHeight;
-    pageScroll.hold('#education',start,end);
-    const moveStrip=g.quickSetter(strip,'xPercent');
-    const moveRail=g.quickSetter(rail,'scaleX');
-    const glide=sectionGlide(value=>{
-      const x=g.utils.clamp(0,last,value);
-      moveStrip(-100*x);
-      moveRail(x/last);
-      select(Math.round(x));
-    });
-    const trigger=ScrollTrigger.create({
-      start,end,
-      onUpdate:st=>glide.follow(st.progress*last),
-      onRefresh:st=>glide.follow(st.progress*last)
-    });
+    function syncYear() {
+      if (!viewport.clientWidth) return;
+      select(g.utils.clamp(0,last,Math.round(viewport.scrollLeft/viewport.clientWidth)));
+    }
+    let glide,trigger;
+    if (desktop) {
+      select(0);
+      const start=()=>education.offsetTop;
+      const end=()=>start()+education.offsetHeight-one('#education').offsetHeight;
+      pageScroll.hold('#education',start,end);
+      const moveStrip=g.quickSetter(strip,'xPercent');
+      const moveRail=g.quickSetter(rail,'scaleX');
+      glide=sectionGlide(value=>{
+        const x=g.utils.clamp(0,last,value);
+        moveStrip(-100*x);
+        moveRail(x/last);
+        select(Math.round(x));
+      });
+      trigger=ScrollTrigger.create({
+        start,end,
+        onUpdate:st=>glide.follow(st.progress*last),
+        onRefresh:st=>glide.follow(st.progress*last)
+      });
+    } else {
+      syncYear();
+      viewport.addEventListener('scroll',syncYear,{passive:true});
+    }
     function choose(i) {
+      if (!desktop) {
+        viewport.scrollTo({left:viewport.clientWidth*i,behavior:'smooth'});
+        return;
+      }
       glide.stop();
       pageScroll.to(trigger.start+(trigger.end-trigger.start)*i/last,true);
     }
@@ -264,12 +283,14 @@
     years.addEventListener('click',follow);
     years.addEventListener('keydown',follow);
     return () => {
-      glide.stop();
+      glide?.stop();
+      viewport.removeEventListener('scroll',syncYear);
+      viewport.scrollLeft=0;
       g.set([strip,rail],{clearProps:'transform'});
       years.removeEventListener('click',follow);
       years.removeEventListener('keydown',follow);
       slides.forEach(s=>s.inert=false);
-      education.classList.remove('travelling');
+      education.classList.remove(mode);
     };
   });
   document.fonts.ready.then(() => ScrollTrigger.refresh());

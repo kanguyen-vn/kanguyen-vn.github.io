@@ -230,7 +230,7 @@
 .travelling .school-window { align-self: stretch; min-height: 0; }
 .travelling .school-strip { display: flex; height: 100%; will-change: transform; }
 .travelling .school { flex: 0 0 100%; border: 0; padding-block: 0; }
-.travelling .years {
+:is(.travelling,.swipe-schools) .years {
   --stop: clamp(5.2rem,10vw,12rem);
   margin: 2svh calc(var(--inset) - var(--stop)/2) .7svh;
   display: flex;
@@ -238,6 +238,25 @@
   justify-content: space-between;
   position: relative;
 }
+/* Let the browser own lateral momentum and snapping. Keep enough space
+   around the prints for rotated corners, captions and keyboard focus. */
+.swipe-schools .school-window {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.swipe-schools .school-window::-webkit-scrollbar { display: none; }
+.swipe-schools .school-strip { display: flex; }
+.swipe-schools .school {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  padding-block: max(2.1rem,4svh) 1rem;
+  border: 0;
+}
+.swipe-schools .year-track span { transition: transform .2s ease-out; }
 .year-track {
   position: absolute;
   top: .5rem;
@@ -295,7 +314,7 @@
   .school-date { margin-bottom: .65em; }
   .degree { margin: .8em auto 0; font-size: clamp(1.1rem,min(5vw,2.7svh),1.8rem); }
   .degree-note { margin-top: .28em; }
-  .travelling .years { margin-inline: var(--gutter); }
+  :is(.travelling,.swipe-schools) .years { margin-inline: var(--gutter); }
   .school-footer { margin-block: 2.5svh max(1rem,2svh,env(safe-area-inset-bottom)); }
 }
 @media (max-height: 665px) {
@@ -306,7 +325,7 @@
   .degree { font-size: 1rem; margin-top: .56em; }
   .degree-note { font-size: 1rem; margin-top: .23em; }
   .years button { font-size: 1.25rem; padding-top: 1.55rem; }
-  .travelling .years { margin-top: 1svh; }
+  :is(.travelling,.swipe-schools) .years { margin-top: 1svh; }
   .campus { width: min(100%,61svh); }
 }
 @media (max-height: 665px) and (max-aspect-ratio: 1/1) {

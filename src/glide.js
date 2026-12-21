@@ -1,12 +1,18 @@
-// One smooth scroll position drives the page and both galleries. The fixed
-// controls and native dialogs live outside the transformed content.
+// Enable all the coupled scroll effects together or leave the entire document
+// in normal flow. A touch viewport must not depend on transform updates.
 gsap.registerPlugin(ScrollTrigger,ScrollSmoother);
+ScrollTrigger.config({ignoreMobileResize:true});
 const pageScroll=(()=>{
+  const desktop = '(min-width:901px) and (min-height:521px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)';
+  const layout = matchMedia(desktop);
+  const syncMode = () => document.documentElement.classList.toggle('native-scroll',!layout.matches);
+  syncMode();
+  layout.addEventListener('change',syncMode);
   let smoother;
   const media=gsap.matchMedia();
-  media.add('(prefers-reduced-motion: no-preference)',()=>{
+  media.add(desktop,()=>{
     smoother=ScrollSmoother.create({
-      wrapper:'#smooth-wrapper',content:'#top',smooth:.52,smoothTouch:.1,
+      wrapper:'#smooth-wrapper',content:'#top',smooth:.52,
       onFocusIn:(_,event)=>{
         // Section links position their own destinations. Keep native keyboard
         // focus scrolling for other controls, including below the fold.
@@ -17,7 +23,7 @@ const pageScroll=(()=>{
   });
   function to(top,smooth=false) {
     if(smoother) smoother.scrollTo(top,smooth);
-    else window.scrollTo({top,behavior:'instant'});
+    else window.scrollTo({top,behavior:smooth && !matchMedia('(prefers-reduced-motion:reduce)').matches ? 'smooth' : 'instant'});
     if(!smooth) ScrollTrigger.update();
   }
   // The wrapper scrolls by transforms, so sticky CSS alone cannot hold a
@@ -26,7 +32,8 @@ const pageScroll=(()=>{
     gsap.fromTo(sheet,{y:0},{y:()=>end()-start(),ease:'none',
       scrollTrigger:{start,end,scrub:true,invalidateOnRefresh:true}});
   }
-  return {to,hold,position:()=>smoother?smoother.scrollTop():scrollY};
+  return {desktop,get native(){return !layout.matches;},to,hold,
+    position:()=>smoother?smoother.scrollTop():scrollY};
 })();
 
 // Follow fractional progress directly. Only the displayed artwork settles,

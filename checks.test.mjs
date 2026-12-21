@@ -121,3 +121,41 @@ test('One tag, contact events and cross-tab opt-out', () => {
   page.gtag('event','project_open');
   assert.equal(page.dataLayer.length,n);
 });
+
+test('Touch screens, small windows and reduced motion use native scrolling', () => {
+  const source=text('src/glide.js')+'\npageScroll';
+  function setup(width,height,touch=false,reduced=false) {
+    const calls=[];
+    let native;
+    const matchMedia=query=>{
+      const fits=dimension=>Number(query.match(new RegExp('min-'+dimension+':(\\d+)px'))?.[1]||0);
+      return {matches:query==='(prefers-reduced-motion:reduce)' ? reduced :
+        width>=fits('width') && height>=fits('height') &&
+        !(touch && query.includes('pointer:fine')) &&
+        !(reduced && query.includes('prefers-reduced-motion:no-preference')),
+        addEventListener(){}};
+    };
+    const scroll=runInNewContext(source,{
+      matchMedia,scrollY:42,
+      document:{documentElement:{classList:{toggle(name,value){if(name==='native-scroll') native=value;}}}},
+      window:{scrollTo:({top,behavior})=>calls.push([top,behavior])},
+      gsap:{registerPlugin(){},matchMedia:()=>({add(query,init){if(matchMedia(query).matches) init();}})},
+      ScrollTrigger:{config(){},update(){}},
+      ScrollSmoother:{create(){
+        calls.push('smoother');
+        return {scrollTo:(top,smooth)=>calls.push([top,smooth]),scrollTop:()=>17};
+      }}
+    });
+    assert.equal(scroll.native,native);
+    scroll.to(730,true);
+    return [scroll.position(),...calls];
+  }
+  const normal=[42,[730,'smooth']];
+  assert.deepEqual(setup(390,844,true),normal);
+  assert.deepEqual(setup(844,390),normal);
+  assert.deepEqual(setup(1024,768,true),normal);
+  assert.deepEqual(setup(900,920),normal);
+  assert.deepEqual(setup(1280,480),normal);
+  assert.deepEqual(setup(1280,800,false,true),[42,[730,'instant']]);
+  assert.deepEqual(setup(1280,800),[17,'smoother',[730,true]]);
+});

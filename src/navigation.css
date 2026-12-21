@@ -266,3 +266,74 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
     :is(html,.paper-window)::-webkit-scrollbar-thumb:active { background-color:#92f8ac; }
   }
 }
+
+/* A small sticky toolbar replaces the scroll-driven control layer. */
+.native-scroll #publication-reel {
+  display:flex;
+  flex-direction:column;
+  overflow:clip;
+}
+.native-scroll .reel-actions {
+  order:-1;
+  position:sticky;
+  inset:0 0 auto;
+  height:calc(var(--nav-top) + 3rem);
+  margin-bottom:calc(-1 * (var(--nav-top) + 3rem));
+  padding:var(--nav-top) var(--gutter) 0 calc(var(--gutter) + var(--logo-w) + 1.25rem);
+  align-items:flex-start;
+  background:linear-gradient(var(--night) 0 86%,transparent);
+}
+.native-scroll .reel-actions::before { content:none; }
+.native-scroll .research-overview { padding-top:calc(var(--nav-top) + 3.7rem); }
+.native-scroll .project-view { height:auto; min-height:100svh; }
+.native-scroll #publication-reel .sample { animation:none; will-change:auto; }
+.native-scroll .work-stage {
+  touch-action:pan-y pinch-zoom;
+  position:relative;
+  min-height:100svh;
+  display:grid;
+  padding-block:calc(var(--nav-top) + 3.5rem) max(4.25rem,10svh);
+}
+.native-scroll .project-heading { position:relative; inset:auto; padding-inline:46% 5%; }
+@media (max-height:530px) and (orientation:landscape) {
+  .native-scroll .project-heading { padding-inline:38% 3%; }
+}
+.native-scroll .paper-window { overscroll-behavior: contain; }
+@media (max-width:760px) and (orientation:portrait), (max-aspect-ratio:4/5) {
+  .native-scroll .reel-actions { padding-inline:var(--gutter); justify-content:center; }
+  /* A long title or author list should extend the page, never cover the controls. */
+  .native-scroll .project-view {
+    min-height:max(100svh,32rem);
+    display:flex;
+    flex-direction:column;
+    padding-top:calc(var(--nav-top) + 3.5rem);
+  }
+  .native-scroll .work-stage {
+    min-height:0;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-evenly;
+    gap:1rem;
+    padding-block:1.2rem;
+  }
+  .native-scroll .tracks { position:relative; height:var(--print-w); }
+  .native-scroll .track { top:50%; }
+  .native-scroll .project-heading { padding-inline:4vw; }
+  .native-scroll .work-details {
+    position:relative;
+    inset:auto;
+    margin:0 var(--gutter) max(.75rem,env(safe-area-inset-bottom));
+    flex-wrap:wrap;
+    gap:.25rem;
+  }
+  .native-scroll .picker {
+    position:relative;
+    inset:auto;
+    translate:none;
+    justify-content:center;
+    flex-basis:100%;
+    order:-1;
+  }
+  .native-scroll .citation .authors { text-wrap:pretty; }
+}

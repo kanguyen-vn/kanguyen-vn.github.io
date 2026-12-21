@@ -39,15 +39,23 @@
   const logo=one('body > .signature');
   // Theme the fixed signature at the same position as its ink on screen.
   const inkCenter=()=>logo.offsetTop+logo.offsetHeight*.41;
-  ScrollTrigger.create({
+  const darkHeader=ScrollTrigger.create({
     start:()=>pages['#research'][0].offsetTop-inkCenter(),
     end:()=>pages['#education'][0].offsetTop-inkCenter(),
     toggleClass:{targets:logo,className:'on-dark'}
   });
-  ScrollTrigger.create({
+  const greenHeader=ScrollTrigger.create({
     trigger:'#contact',start:'top 7%',
     toggleClass:{targets:[logo,opener],className:'on-green'}
   });
+  // Wrapping author lists and larger text can change the next section's
+  // offset. Refresh only these two color boundaries when the layout changes.
+  const watchSections=new ResizeObserver(()=>{
+    if (!pageScroll.native) return;
+    darkHeader.refresh();
+    greenHeader.refresh();
+  });
+  for (const el of [one('.opening'),reel,one('.education-chapter')]) watchSections.observe(el);
   function visit(hash,fromMenu=false) {
     if (location.hash!==hash) history.pushState(null,'',hash);
     const [anchor,focus=anchor]=pages[hash];
@@ -115,6 +123,11 @@
     opener.focus({preventScroll:true});
     toggleButton(true);
     if (reduce.matches) return;
+    if (pageScroll.native) {
+      animation=gsap.fromTo(page,{opacity:0,y:-12},
+        {opacity:1,y:0,duration:.23,ease:'power2.out',clearProps:'opacity,transform'});
+      return;
+    }
     animation=gsap.timeline()
       .fromTo(page,{clipPath:folded},{clipPath:open,duration:.52,ease:'power3.inOut'},0)
       .fromTo(links,{yPercent:36,autoAlpha:0,rotation:3},{yPercent:0,autoAlpha:1,rotation:0,
@@ -136,6 +149,11 @@
       else opener.focus({preventScroll:true});
     }
     if(reduce.matches) return finish();
+    if(pageScroll.native) {
+      // The modal locks document scrolling. Jump once, after it closes.
+      animation=gsap.to(page,{opacity:0,y:-8,duration:.16,onComplete:finish});
+      return;
+    }
     if (hash) pageScroll.to(position(hash));
     animation=gsap.timeline({onComplete:finish})
       .to(page,{clipPath:folded,duration:.38,ease:'power3.inOut'},0)

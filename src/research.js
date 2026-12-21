@@ -62,13 +62,18 @@
   function openWindow(dialog,from) {
     if (dialog.open) return;
     glide.stop();
-    const trigger=from.getBoundingClientRect();
     from.focus({preventScroll:true});
     dialog.showModal();
     const bar=dialog.querySelector('.window-bar');
     dialog.scrollTop=from.hasAttribute('data-campus')
       ? dialog.querySelector('#campuses').offsetTop - bar.offsetHeight - 20 : 0;
     if (reduce.matches) return;
+    if (pageScroll.native) {
+      transitions.set(dialog,gsap.fromTo(dialog,{opacity:0,y:14},
+        {opacity:1,y:0,duration:.22,ease:'power2.out',clearProps:'transform,opacity'}));
+      return;
+    }
+    const trigger=from.getBoundingClientRect();
     // The opening grows from the button, then the visible rows settle in.
     const box=dialog.getBoundingClientRect();
     const x=clamp(5,95,100*(trigger.left+trigger.width/2-box.left)/box.width);
@@ -120,7 +125,8 @@
       transitions.delete(dialog);
     }
     if (reduce.matches) return finish();
-    gsap.to(dialog,{scale:.955,rotation:1.5,y:18,opacity:0,duration:.22,ease:'power2.in',onComplete:finish});
+    gsap.to(dialog,{scale:pageScroll.native?1:.955,rotation:pageScroll.native?0:1.5,
+      y:18,opacity:0,duration:pageScroll.native ? .16 : .22,ease:'power2.in',onComplete:finish});
   }
   for (const opener of document.querySelectorAll('[aria-controls="photo-credits"]')) {
     opener.addEventListener('click',()=>openWindow(credits,opener));
@@ -276,6 +282,7 @@
     card.dataset.slug=p.slug;
     img.draggable=false;
     img.decoding='async';
+    if (pageScroll.native) img.loading='lazy';
     img.fetchPriority='low';
     img.src='assets/work/'+p.image;
     card.type='button';
@@ -363,12 +370,14 @@
   const projectView=find('.project-view');
   const start=find('.start-projects');
   const intro=document.querySelector('#research');
+  const projectTop=()=>projectView.getBoundingClientRect().top + scrollY;
   function paint(value) {
     position=clamp(0,papers.length-1,value);
     draw();
     show(Math.round(position),!locked);
   }
   const glide=sectionGlide(paint);
+  let slide;
   function sync(st) {
     if (locked || drag?.active || detail.open || list.open) return;
     target=st.progress*(papers.length-1);
@@ -383,7 +392,18 @@
     }
     target=i;
     if (!travel) {
-      glide.set(i);
+      slide?.kill();
+      if (!animate || reduce.matches || Math.abs(i-position)>1.5 || position===i) {
+        glide.set(i);
+        return;
+      }
+      // Commit the selected paper once. Only its artwork eases into place,
+      // so a second swipe never restores the previous title or scroll offset.
+      const card={x:position};
+      show(i);
+      slide=gsap.to(card,{x:i,duration:.26,ease:'power3.out',
+        onUpdate:()=>{position=card.x;draw();},
+        onComplete:()=>glide.set(i)});
       return;
     }
     const y=travel.start+(travel.end-travel.start)*i/(papers.length-1);
@@ -405,7 +425,7 @@
   start.addEventListener('click',()=>{
     projectView.focus({preventScroll:true});
     if (travel) go(0);
-    else pageScroll.to(intro.offsetTop+projectView.offsetTop);
+    else pageScroll.to(projectTop(),!reduce.matches);
   });
   function filterTo(first) {
     const paper=papers[current];
@@ -455,6 +475,8 @@
     if (!drag.active) {
       if (Math.hypot(dx,dy)<9) return;
       if (Math.abs(dy)>Math.abs(dx)) {drag=null;return;}
+      slide?.kill();
+      drag.start=position;
       stage.setPointerCapture(e.pointerId);
       root.classList.add('dragging');
       drag.active=suppressClick=true;
@@ -475,6 +497,7 @@
     root.classList.remove('dragging');
     if (active) {
       const i=clamp(0,papers.length-1,index+(e.type==='pointerup' && Math.abs(delta)>.16?Math.sign(delta):0));
+      if (!travel) return go(i);
       const from=position;
       go(i,false);
       if(!reduce.matches) glide.release(from);
@@ -485,7 +508,11 @@
   build();measure();glide.set(0);
   new ResizeObserver(measure).observe(root);
   start.querySelector('span').textContent='View projects';
-  gsap.matchMedia().add('(prefers-reduced-motion:no-preference) and (min-height:350px)',()=>{
+  const help=find('#work-help');
+  help.textContent='Swipe to browse';
+  gsap.matchMedia().add(pageScroll.desktop,()=>{
+    slide?.kill();
+    help.textContent='Scroll to browse';
     start.querySelector('span').textContent='Scroll for projects';
     scene.classList.add('browsing');
     const begin=()=>intro.offsetTop+projectView.offsetTop;
@@ -501,9 +528,11 @@
     pageScroll.hold('.research-chapter',begin,()=>scene.offsetTop+scene.offsetHeight);
     travel=ScrollTrigger.create({start:begin,end:()=>begin()+scene.offsetHeight,onUpdate:sync,onRefresh:sync});
     return ()=>{
+      help.textContent='Swipe to browse';
       start.querySelector('span').textContent='View projects';
       travel=null;
       scene.classList.remove('browsing');
+      target=current;
       glide.set(current);
     };
   });
@@ -540,8 +569,8 @@
       filter.setAttribute('aria-pressed','false');
       filterTo(false);
     }
-    if (!travel) pageScroll.to(intro.offsetTop+projectView.offsetTop);
     go(papers.indexOf(p),false);
+    if (!travel) pageScroll.to(projectTop());
     read(p,title);
   }
   window.addEventListener('hashchange',followPaper);

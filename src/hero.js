@@ -186,7 +186,7 @@
     bounds = {x: mount.offsetLeft, y: mount.offsetTop, w: mount.offsetWidth, h: mount.offsetHeight,
       width: stage.clientWidth, height: stage.clientHeight, em: parseFloat(getComputedStyle(title.querySelector('h1')).fontSize)};
     g.set(mounts, {xPercent: -50, yPercent: -50, x: state.x, y: state.y});
-    glyphs = [...title.querySelectorAll('.glyph')].map(el => {
+    glyphs = pageScroll.native ? [] : [...title.querySelectorAll('.glyph')].map(el => {
       const rect = el.getBoundingClientRect();
       const row = el.closest('.line');
       const offset = parseFloat(getComputedStyle(row).translate) || 0;
@@ -285,25 +285,27 @@
     const mx = pointer.x * width, my = pointer.y * height;
     const edge = w * .59;
     target.x = g.utils.clamp(edge, width-edge, mx) - x;
-    target.y = g.utils.clamp(h*.57, height-h*.57, my - h*(pointer.touch ? .40 : .02)) - y;
+    target.y = g.utils.clamp(h*.57, height-h*.57, my - h*.02) - y;
     target.angle = reduce.matches ? 0 : 14*(pointer.x-.5) + 2;
     target.zoom = .96;
     updateContrast();
   }
-  function track(clientX, clientY, touch, element) {
+  function track(clientX, clientY, element) {
     if (destination?.progress) return;
     const rect = stage.getBoundingClientRect();
     pointer = {
       x: g.utils.clamp(0, 1, (clientX - rect.left) / rect.width),
       y: g.utils.clamp(0, 1, (clientY - rect.top) / rect.height),
-      clientX, clientY, touch
+      clientX, clientY
     };
     overControl = !!element.closest('header, .topic');
     stage.classList.add('tracking');
     aim();
   }
   function follow(e) {
-    if (e.isPrimary && !stage.classList.contains("leaving")) track(e.clientX, e.clientY, e.pointerType === 'touch', e.target);
+    // Let vertical swipes pass over the portrait without starting the ticker.
+    if (pageScroll.native || e.pointerType==='touch') return;
+    if (e.isPrimary && !stage.classList.contains("leaving")) track(e.clientX, e.clientY, e.target);
   }
 
   async function enterHero() {
@@ -346,8 +348,8 @@
           rotation:-4,duration:.58,ease:'power3.inOut'},.06)
       .to(welcome,{backgroundColor:'rgba(244,244,244,0)',duration:.32,ease:'sine.inOut'},.32)
       .call(uncover,[],.64)
-      .fromTo(letters.chars, {opacity: 0, yPercent: 58, rotation: 5},
-          {opacity: 1, yPercent: 0, rotation: 0, stagger: .009, duration: .56}, .33)
+      .fromTo(pageScroll.native ? title : letters.chars, {opacity: 0, yPercent: pageScroll.native ? 0 : 58, rotation: pageScroll.native ? 0 : 5},
+          {opacity: 1, yPercent: 0, rotation: 0, stagger: .009, duration: pageScroll.native ? .32 : .56}, .33)
       .fromTo(mounts, {opacity: 0, scale: .55, rotation: -24},
           {opacity: 1, scale: 1, rotation: 0, duration: .62, ease: 'back.out(1.5)'}, .50)
       .fromTo(rays, {strokeDasharray: 1, strokeDashoffset: 1},
@@ -418,15 +420,28 @@
   }
   stage.addEventListener('pointercancel', cancel);
   window.addEventListener('blur', cancel);
-  window.addEventListener('resize', measure);
+  matchMedia(pageScroll.desktop).addEventListener('change', () => {
+    stop();
+    pointer = null;
+    overControl = false;
+    Object.assign(target, origin);
+    Object.assign(state, origin);
+    stage.classList.remove('tracking');
+    updateContrast();
+    for (const {el} of glyphs) el.firstElementChild.style.removeProperty('transform');
+    measure();
+  });
+  // The observer handles actual layout changes. Phone browser chrome can
+  // fire many window resizes during a single swipe without resizing the hero.
+  window.addEventListener('resize', () => { if (!pageScroll.native) measure(); });
   new ResizeObserver(measure).observe(stage);
   window.addEventListener('scroll', () => {
     if (active && !active.matches(':focus-visible')) setTopic(null);
-    if (stage.classList.contains('leaving') || !pointer || pointer.touch || window.scrollY >= bounds.height) return;
+    if (!pointer || stage.classList.contains('leaving') || window.scrollY >= bounds.height) return;
     // Keep a stationary mouse aligned when the page scrolls beneath it.
     const {clientX, clientY} = pointer;
     const el = document.elementFromPoint(clientX, clientY);
-    if (stage.contains(el)) track(clientX, clientY, false, el);
+    if (stage.contains(el)) track(clientX, clientY, el);
   }, {passive:true});
   reduce.addEventListener('change', () => {
     intro?.progress(1);
