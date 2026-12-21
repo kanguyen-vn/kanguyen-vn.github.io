@@ -4,7 +4,54 @@
   <meta charset="utf-8">
   <!-- Keep local development and private previews out of Google Analytics. -->
   <script>
-    if (location.hostname === 'kiet.here' || location.hostname === 'www.kiet.here') {
+    (() => {
+      if (location.hostname !== 'kiet.here' && location.hostname !== 'www.kiet.here') return;
+
+      // Resolve the preference before loading Google, including on the opt-out visit.
+      const key = 'kiet.here:analytics';
+      const url = new URL(location.href);
+      const choice = url.searchParams.get('analytics');
+      let disabled = true;
+      let saved = false;
+      try {
+        if (choice === 'off') localStorage.setItem(key, 'off');
+        if (choice === 'on') localStorage.removeItem(key);
+        const storedOff = localStorage.getItem(key) === 'off';
+        disabled = choice === 'off' || storedOff;
+        saved = choice === 'off' ? storedOff : !storedOff;
+      } catch {
+        // If browser storage is blocked, leave Analytics off for this page.
+      }
+
+      if (choice === 'off' || choice === 'on') {
+        url.searchParams.delete('analytics');
+        history.replaceState(history.state, '', url.href);
+        document.addEventListener('DOMContentLoaded', () => {
+          const note = document.getElementById('analytics-status');
+          note.hidden = false;
+          note.querySelector('span').textContent = !saved
+            ? 'Storage blocked. Analytics is off for this page only.'
+            : disabled ? 'Your visits in this browser won’t count :)' : 'Analytics is back on in this browser.';
+          setTimeout(() => note.remove(), 6500);
+        }, {once:true});
+      }
+      if (disabled) return;
+
+      // Honor opt-outs made in another tab or while this page was in the back cache.
+      function stopTracking() {
+        window['ga-disable-G-8XSMFB94WN'] = true;
+        window.gtag = () => {};
+      }
+      window.addEventListener('storage', event => {
+        if (event.key === key && event.newValue === 'off') stopTracking();
+      });
+      window.addEventListener('pageshow', event => {
+        if (!event.persisted) return;
+        try {
+          if (localStorage.getItem(key) === 'off') stopTracking();
+        } catch { stopTracking(); }
+      });
+
       window.dataLayer = window.dataLayer || [];
       window.gtag = function () { window.dataLayer.push(arguments); };
       gtag('js', new Date());
@@ -18,7 +65,7 @@
         const link = event.target.closest('a[data-track]');
         if (link && !event.defaultPrevented) gtag('event', link.dataset.track);
       });
-    }
+    })();
   </script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Kiet A. Nguyen — Computer Vision Researcher</title>
@@ -64,6 +111,10 @@
   <script defer src="navigation.js"></script>
 </head>
 <body>
+  <div id="analytics-status" role="status" hidden>
+    <svg viewBox="0 0 125 67" fill="none" aria-hidden="true"><use href="#autograph"/></svg>
+    <span></span>
+  </div>
   <div id="welcome" hidden aria-hidden="true">
     <div class="welcome-ink">
       <svg id="autograph" viewBox="0 0 125 67" fill="none" aria-hidden="true">

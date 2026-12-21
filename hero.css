@@ -20,6 +20,24 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; color: var(--ink); background: var(--paper); font-family: Tight, Arial, sans-serif; }
+#analytics-status:not([hidden]) {
+  position:fixed;
+  z-index:30;
+  inset:auto 1rem max(1.5rem,env(safe-area-inset-bottom));
+  margin:auto;
+  width:fit-content;
+  max-width:calc(100vw - 2rem);
+  display:flex;
+  align-items:center;
+  gap:.75rem;
+  padding:.7rem 1.15rem;
+  border-radius:1.4rem;
+  background:var(--green);
+  color:white;
+  font-weight:550;
+  pointer-events:none;
+}
+#analytics-status svg { width:3.2rem; flex:none; rotate:-5deg; }
 #hero {
   position: relative;
   isolation: isolate;
