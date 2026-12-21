@@ -1,5 +1,3 @@
-// The reel and the full list share this order. Submissions follow published work.
-// CoUPLe abstract from ICLR 2027 submission 5561, OpenReview GDxcnGBaWc.
 const publications = [
   {
     slug: "weave",
